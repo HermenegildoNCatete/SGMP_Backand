@@ -1,0 +1,237 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+    model User{
+      id String @id @default(uuid())
+      nome String?
+      dataNasc String
+      email String @unique
+      passaword String
+      roleUsuario RoleUsuario[]
+      secretario Secretario?
+    }
+
+    model Funcionario{
+      id String @id @default(uuid())
+      nome String
+      turno String?
+      contacto String
+      status String
+      secretario Secretario?
+      motorista Motorista?
+      ordemColeta OrdenColeta[]
+    }
+
+    // tabela nova
+    model Secretario{
+      id String @id @default(uuid())
+      fk_user String @unique
+      status String
+      user User @relation(fields: [fk_user], references: [id], onDelete: Cascade)
+      fk_funcionario String @unique 
+      funcionario Funcionario @relation(fields: [fk_funcionario], references: [id], onDelete: Cascade) 
+    }
+
+    //nova tabela 
+    model Motorista{
+      id String @id @default(uuid())
+      disponibilidade String 
+      fk_funcionario String @unique 
+      funcionario Funcionario @relation(fields: [fk_funcionario], references: [id], onDelete: Cascade) 
+      localDestino LocalDestino[]
+    }
+
+    model Pagamentos{
+      id String @id @default(uuid())
+      valorPago Float
+      dataPagament DateTime @default(now())
+      metodoPagament String
+      statusPagament String
+      fk_tarifa String @unique
+      tarifaServico TarifServico @relation(fields: [fk_tarifa], references: [id], onDelete: Cascade)
+    }
+
+    model TarifServico{
+      id String @id @default(uuid())
+      precoQuilgm String
+      taxaAdcions String
+      dataAtualzacao DateTime @default(now())
+      pagamento Pagamentos? // um para um
+      ordemColeta OrdenColeta?
+    }
+    // nome da tabela compra que e a entrada
+    model OrdenColeta{
+      id String @id @default(uuid())
+      client String
+      dataHora DateTime @default(now())
+      enderecoColet String
+      tipoResiduo String
+      quantEstimada String
+      fk_tarifa String @unique
+      fk_funcionario String
+      funcionario Funcionario @relation(fields: [fk_funcionario], references: [id], onDelete: Cascade)
+      tarifServico TarifServico @relation(fields: [fk_tarifa], references: [id], onDelete: Cascade)
+
+    }
+
+    // nome da tabel venda que e a saida 
+    model LocalDestino{
+      id String @id @default(uuid())
+      nomeLocal String
+      qt Int
+      tipoResiduo String
+      fk_motorista String 
+      motorista Motorista @relation(fields: [fk_motorista], references: [id], onDelete: Cascade) 
+    }
+
+    enum role{
+      admin
+    }
+
+    enum permissao{
+    salvar
+    remover
+    listar
+    editar
+    // a tabela permissao so vai permitir fazer as opcoes que estao no sistema 
+    }
+
+model RoleUsuario{
+ id String @id @default(uuid())
+ fk_role String
+ fk_usuario String
+ role Role @relation(fields: [fk_role], references: [id], onDelete: Cascade)
+ usuario User @relation(fields: [fk_usuario], references: [id], onDelete: Cascade)
+}
+
+model Role {
+ id String @id @default(uuid())
+ nome role @unique
+ roleUsuario RoleUsuario[]
+ // fazer como se fosse a tabela login
+ //fazer hoje
+}
+model Feedback{
+  id String @id @default(uuid())
+  dataFedeback DateTime @default(now())
+  sendId String
+  receiveId String
+  mensagem String
+  mensagemLida Boolean @default(false)
+ // sender User @relation("senderFeedback", fields: [sendId], references: [id], onDelete: Cascade)
+  //receiver User @relation("receiverFeedback", fields: [receiveId], references: [id], onDelete: Cascade)
+  // DateTime = ele cria a data, hora, milesimo
+}
+
+// model Permissao{
+//   id String @id @default(uuid())
+//   nome permissao @unique // e necessario
+//   usuariopermissoes UsuarioPermissao[] // nao e necessario levar nos controlleres
+//   // Tabela nao trabalhada, com duvidas
+// //fazer hoje
+// // faz se como faria a tabela login
+// }
+
+
+// npx prisma migrate dev = pode fazer tabem alteracoes feitas na sua tabela
+// npx prisma init = dar inicio ou inicializar o prisma
+
+// porque e que na minha base de dados a palavra passe nao esta incriptografada 
+
+// Como usar a tabela permissao 
+
+
+// Para o fronte 
+// criar uma para frontAnd
+// pagina vite
+// installar vite
+
+//dependencias 
+//axios, socket-client, 
+
+// Para o home vai = as coletas,
+// Cardes = feedbaak, residuos, tarifas, 
+// Outros cards = diversos servicoes,
+
+//fazer a pagina de cadastro de residuo
+
+// sai
+// model TipoResiduo{
+//   id String @id @default(uuid())
+//   nome String
+//   clasFiccao String
+//   descricao String
+//   requistColta String
+//   fk_localDestino String
+//   tarifServico TarifServico []
+//   localDestino LocalDestino @relation(fields: [fk_localDestino], references: [id], onDelete: Cascade)
+//   // falta
+
+// enum disponibilidade{
+//   disponivel
+//   naoDisponivel
+//   emCurso
+// }
+// }
+// model FrotVeiculos{
+//   id String @id @default(uuid())
+//   placVeiculo String
+//   modelo String
+//   capacidade String
+//   status String
+//   fk_funcionario String @unique // um para um e deve ser unico (e necessario)
+//   funcionario Funcionario @relation(fields: [fk_funcionario], references: [id], onDelete: Cascade)
+//   roteirColet RoteirColet[]
+//   //usar select
+//   //os dados do relacionamento e que vao para o select
+//   // Nao terminado por causa dos relacionamentos que tem 
+//   // ja 
+// }
+
+// model Relatorio{
+//   id String @id @default(uuid())
+//   data DateTime @default(now())
+//   cliente String
+//   peso String
+//   taxaReclag String
+//   resumoOper String
+//  fk_funcionario String
+//  funcionario User @relation(fields: [fk_funcionario], references: [id], onDelete: Cascade) //especifica o relacionamento de 1
+// //a chave estrageira fica no muito para um
+// // Terminada mas sem exitos e com duvidas 
+// //Ja mas comdificuldades
+// }
+
+// model RoteirColet{
+//   id String @id @default(uuid())
+//   nomeRoteiro String
+//   veiculo String
+//   listaEndereco String
+//   data DateTime @default(now())
+//   fk_frotVeiculos String
+//   frotVeiculos FrotVeiculos @relation(fields: [fk_frotVeiculos], references: [id], onDelete: Cascade)
+//   //usar select
+//   //os dados do relacionamento e que vao para o select
+//   //fazer hoje
+// }
+
+// model UsuarioPermissao{
+//   id String @id @default(uuid())
+//   fk_usuario String
+//   fk_permissao String
+//   usuario User @relation(fields: [fk_usuario], references: [id], onDelete: Cascade)
+//   permissao Permissao @relation(fields: [fk_permissao], references: [id], onDelete: Cascade)
+//   //trabalhando
+// }
